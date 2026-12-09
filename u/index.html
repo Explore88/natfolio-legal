@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nat Share - Natfolio</title><style>body{margin:0;background:#0C141C;color:#E6EEF2;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}a{color:#95D4B3}h1{color:#fff;font-size:28px}h2{color:#F2BF59;font-size:19px;margin-top:28px}
+nav{display:flex;gap:16px;padding:16px 20px;border-bottom:1px solid #1F2B36;max-width:720px;margin:0 auto}nav b{color:#95D4B3;margin-right:auto}li{margin:4px 0}.card{background:#14202B;border:1px solid #1F2B36;border-radius:16px;overflow:hidden}.card img.hero{display:block;width:100%;max-height:70vh;object-fit:cover;background:#1F2B36}
+.pad{padding:16px 18px}.tag{color:#F2BF59;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}.muted{color:#9FB0BC}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btn{display:inline-block;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:600}
+.primary{background:#95D4B3;color:#0C141C}.secondary{border:1px solid #95D4B3;color:#95D4B3}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:14px}
+.grid a img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:6px;background:#1F2B36}.avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#1F2B36}</style></head><body>
+<nav><b>Natfolio</b><a href="../">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></nav>
+<main><p class="muted">Loading…</p><noscript><p>Open this link on your iPhone to see it in Natfolio.</p></noscript></main><script>
+const SB='https://jwyzvorbgpjgtpleicdh.supabase.co', KEY='sb_publishable_PP66wc_B1JUF7AZGbS7tNw_aV0Fi5Ar', STORE='https://apps.apple.com/app/id6844871480', KIND='u';
+const id=new URLSearchParams(location.search).get('id')||'';
+const ok=/^[0-9a-f-]{36}$/i.test(id);
+const el=(t,a={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a))e.setAttribute(k,v);for(const x of c)e.append(x);return e;};
+const img=(b,p)=>p?SB+'/storage/v1/object/public/'+b+'/'+p.split('/').map(encodeURIComponent).join('/'):'';
+const q=(path)=>fetch(SB+'/rest/v1/'+path,{headers:{apikey:KEY}}).then(r=>r.ok?r.json():[]);
+const main=document.querySelector('main');
+function buttons(deep){return el('div',{class:'btns'},el('a',{class:'btn primary',href:deep},'Open in Natfolio'),el('a',{class:'btn secondary',href:STORE},'Get Natfolio'));}
+function missing(){main.replaceChildren(el('p',{class:'tag'},'Nat Share'),el('h1',{},'Not available'),el('p',{class:'muted'},'This was removed or the link is incomplete.'),buttons('natfolio://'));}
+async function photo(){
+  const [p]=await q('photo_cards?select=id,title,note,place_name,username,display_name,display_path,thumb_path,category&status=eq.published&id=eq.'+id);
+  if(!p)return missing();
+  document.title='Nat Share · '+p.title+' by @'+p.username;
+  const card=el('div',{class:'card'},el('img',{class:'hero',src:img('photos',p.display_path||p.thumb_path),alt:p.title}),
+    el('div',{class:'pad'},el('p',{class:'tag'},'Nat Share'),el('h1',{style:'margin:0'},p.title),
+      el('p',{class:'muted'},'by '+(p.display_name||'@'+p.username)+(p.place_name?' · '+p.place_name:'')),
+      p.note?el('p',{},p.note):'',buttons('natfolio://photo/'+p.id)));
+  main.replaceChildren(card);
+}
+async function profile(){
+  const [u]=await q('profiles?select=id,username,display_name,bio,avatar_path&id=eq.'+id);
+  if(!u)return missing();
+  document.title='Nat Share · @'+u.username+' on Natfolio';
+  const ph=await q('photo_cards?select=id,title,thumb_path&status=eq.published&user_id=eq.'+id+'&order=created_at.desc&limit=9');
+  const grid=el('div',{class:'grid'},...ph.map(p=>el('a',{href:'../p/?id='+p.id},el('img',{src:img('photos',p.thumb_path),alt:p.title}))));
+  main.replaceChildren(el('div',{class:'card'},el('div',{class:'pad'},el('p',{class:'tag'},'Nat Share'),
+    u.avatar_path?el('img',{class:'avatar',src:img('avatars',u.avatar_path),alt:''}):'',
+    el('h1',{style:'margin:8px 0 0'},u.display_name||'@'+u.username),el('p',{class:'muted'},'@'+u.username),
+    u.bio?el('p',{},u.bio):'',ph.length?grid:el('p',{class:'muted'},'No photos yet.'),buttons('natfolio://user/'+u.id))));
+}
+if(!ok)missing();else (KIND==='p'?photo():profile()).catch(missing);
+</script></body></html>
