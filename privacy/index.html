@@ -11,11 +11,13 @@ nav{display:flex;gap:16px;padding:16px 20px;border-bottom:1px solid #1F2B36;max-
 <li>Account: when you sign in with Apple we receive a user ID and, if you choose to share them, your name and email (which may be an Apple private relay address). We record when you accepted our terms.</li>
 <li>Profile: your username, name, bio and profile photo, if you add them.</li>
 <li>Photos you post: the image, title, field note, category, the place name you enter, the date taken, basic camera settings (camera model, focal length, aperture, shutter speed, ISO), the country of the location, and the location you confirm. Unless you choose &quot;Show exact location&quot;, the location is rounded to about 1 km before it is stored. Wildlife locations are always rounded. All other metadata (full EXIF, serial numbers, original GPS) is removed from the file before it is stored.</li>
-<li>Weather: the estimated weather at the photo&#x27;s rounded location and capture time, looked up from Open-Meteo and shown with the photo.</li>
+<li>Weather: the estimated weather at the photo&#x27;s rounded location and capture time, looked up from Apple Weather (WeatherKit) and shown with the photo. For photos taken before about August 2021, when no weather record is available, you can add the conditions yourself.</li>
 <li>Activity: your ratings, comments (including earlier versions of comments you edit), saved photos, duel votes, reports, blocks and downloads, and the activity notices we show you (for example, when someone rates your photo).</li>
 <li>Profile visits: when you open someone&#x27;s profile, we record the visit (once a day) for 30 days so they can see who visited, unless you turn off &quot;Show me when I visit profiles&quot; in Settings.</li>
 <li>Views and shares: we count photo views and shares once per day per viewer. For signed-in members we use your account; for people viewing a share page without signing in we use a scrambled (hashed) form of their IP address or a random device ID.</li>
-<li>Notifications: if you turn on the daily digest, a push token for your device, used only to send that one daily summary. Turning it off deletes the token.</li>
+<li>Notifications: if you turn on the daily digest or nature alerts, a push token for your device, used only to send those notifications. Turning both off deletes the token.</li>
+<li>Nature alerts: if you turn them on, the area you choose, rounded to about 10 km before it is stored, your radius and the kinds of alerts you want. Turning alerts off stops them, and deleting your account deletes the area.</li>
+<li>Daily pick: which photo you picked in the daily photo-of-the-day vote. Other members see only the totals.</li>
 <li>Photo checks: whether the photo&#x27;s own GPS matched the pin (shown as &quot;GPS verified&quot;), and whether the file had camera details. The photo&#x27;s original GPS is not stored.</li>
 <li>Safety and moderation: reports, moderator decisions, warnings, suspensions and bans, and the reasons for them.</li>
 <li>Messages to us: what you send to our support email.</li>
@@ -27,12 +29,12 @@ nav{display:flex;gap:16px;padding:16px 20px;border-bottom:1px solid #1F2B36;max-
 <ul>
 <li>Photos: only the photos you choose to post, and adding downloaded photos to your library when you ask.</li>
 <li>Camera: only when you choose to take a photo.</li>
-<li>Location: only while the app is open and only when you tap &quot;Near me&quot; or &quot;Use my current location&quot;.</li>
-<li>Notifications: only if you turn on the daily digest in Settings. At most one a day.</li>
+<li>Location: only while the app is open and only when you tap &quot;Near me&quot;, &quot;Use my current location&quot;, or set the area for nature alerts.</li>
+<li>Notifications: only if you turn on the daily digest or nature alerts in Settings. At most one of each a day, and nature alerts only in the early evening.</li>
 </ul>
 <p>You can turn any of these off in your iPhone Settings.</p>
 <h2>How we use it</h2>
-<p>To run the app: show your photos and portfolio, place photos on the map, add weather details, calculate ratings, rankings, levels, duels and challenges, count views, show comments and activity, send the digest if you asked for it, answer your messages, keep the community safe (reports, moderation, blocks, rate limits, preventing fake accounts and vote manipulation), enforce our terms, and let you manage or delete your account. We use your information only for these purposes, or as the law requires or allows.</p>
+<p>To run the app: show your photos and portfolio, place photos on the map, add weather details, calculate ratings, rankings, levels, duels and challenges, count views, show comments and activity, send the digest and nature alerts if you asked for them, run the daily pick, answer your messages, keep the community safe (reports, moderation, blocks, rate limits, preventing fake accounts and vote manipulation), enforce our terms, and let you manage or delete your account. We use your information only for these purposes, or as the law requires or allows.</p>
 <h2>Consent</h2>
 <p>By creating an account and posting, you consent to us collecting, using and sharing your information as described here. You can withdraw consent at any time by deleting content or your account, or turning off a permission, but some features will then stop working.</p>
 <h2>Who can see it</h2>
@@ -41,17 +43,18 @@ nav{display:flex;gap:16px;padding:16px 20px;border-bottom:1px solid #1F2B36;max-
 <li>The photographer: when you give a photo 4 or 5 stars, the photographer sees your name in their activity. Ratings of 3 stars or less are shown to them without your name.</li>
 <li>Profile owners: while &quot;Show me when I visit profiles&quot; is on (the default), a person whose profile you open can see that you visited in the last 30 days. Turn it off in Settings to stay hidden (you then can&#x27;t see your own visitors either). Blocked accounts never see your visits.</li>
 <li>Moderators: Natfolio&#x27;s owner and moderators can see reported content, earlier versions of edited comments, moderation history and account status, only to keep the community safe.</li>
-<li>Never shown to other members: your individual duel votes, saved photos, reports, blocks, email and push token.</li>
+<li>Never shown to other members: your individual duel and daily pick votes, your nature alert area, saved photos, reports, blocks, email and push token.</li>
 </ul>
 <h2>Think before you post a location</h2>
 <p>Even a rounded location can reveal places you visit. Do not post photos taken at or near your home or other private places unless you are comfortable sharing that.</p>
 <h2>Service providers</h2>
 <ul>
 <li>Supabase (database, file storage and sign-in), which stores our data in Canada (Central Canada region).</li>
-<li>Apple (Sign in with Apple, maps and place search, and push notifications).</li>
-<li>Expo (delivers the daily digest push to Apple).</li>
+<li>Apple (Sign in with Apple, maps and place search, push notifications, and Apple Weather through WeatherKit, which receives only a map location rounded to about 1 km and a time, never your account).</li>
+<li>Expo (delivers the daily digest and nature alert pushes to Apple).</li>
 <li>Resend (sends moderation alert emails to us; contains only the item ID and report reason).</li>
-<li>Open-Meteo (looks up the weather when a photo was taken; receives only the photo&#x27;s map location, rounded to about 1 km, and its capture time).</li>
+<li>Open-Meteo (used for some weather lookups before we moved to Apple Weather, and only as a backup; receives only a map location rounded to about 1 km and a time).</li>
+<li>NOAA Space Weather Prediction Center (aurora forecast; we only download its public forecast and send it no personal information).</li>
 <li>Google (our support email is hosted by Gmail).</li>
 </ul>
 <p>These providers process data only to provide their service to us. Apple, Expo, Resend and Google may process data in the United States or other countries, and Open-Meteo in Europe, where it may be accessed by courts and authorities under local law. You can ask us for more information about how these providers handle personal information.</p>
